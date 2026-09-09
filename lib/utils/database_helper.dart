@@ -28,12 +28,40 @@ class DatabaseHelper {
     String path = join(await getDatabasesPath(), 'game_stats.db');
     final db = await openDatabase(
       path,
-      version: 21,
+      version: 24,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
       onConfigure: (db) async => await db.execute('PRAGMA foreign_keys = ON'),
     );
     await _syncMissingData(db);
     return db;
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 22) {
+      await db.execute(
+        'ALTER TABLE game_players ADD COLUMN flag_id INTEGER DEFAULT 0',
+      );
+      await db.execute(
+        'ALTER TABLE game_players ADD COLUMN skin_id INTEGER DEFAULT 0',
+      );
+    }
+    if (oldVersion < 23) {
+      await db.execute(
+        'ALTER TABLE game_players ADD COLUMN clan_level INTEGER DEFAULT 0',
+      );
+    }
+    if (oldVersion < 24) {
+      await db.execute(
+        'ALTER TABLE game_players ADD COLUMN player_power_1 INTEGER DEFAULT 0',
+      );
+      await db.execute(
+        'ALTER TABLE game_players ADD COLUMN player_power_2 INTEGER DEFAULT 0',
+      );
+      await db.execute(
+        'ALTER TABLE game_players ADD COLUMN player_power_3 INTEGER DEFAULT 0',
+      );
+    }
   }
 
   Future<void> _syncMissingData(Database db) async {
@@ -80,6 +108,12 @@ class DatabaseHelper {
         server_id INTEGER DEFAULT 0,
         clan TEXT DEFAULT '',
         party_id INTEGER DEFAULT 0,
+        flag_id INTEGER DEFAULT 0,
+        skin_id INTEGER DEFAULT 0,
+        clan_level INTEGER DEFAULT 0,
+        player_power_1 INTEGER DEFAULT 0,
+        player_power_2 INTEGER DEFAULT 0,
+        player_power_3 INTEGER DEFAULT 0,
         FOREIGN KEY(game_id) REFERENCES games(id) ON DELETE CASCADE
       )
     ''');

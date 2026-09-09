@@ -31,6 +31,14 @@ class PlayerStats {
 
   final String clan;
   final int partyId;
+  final int flagId;
+  final int skinId;
+  final int clanLevel;
+
+  // Unidentified fields, under investigation -- see history_parser.dart.
+  final int playerPower1;
+  final int playerPower2;
+  final int playerPower3;
 
   PlayerStats({
     this.id,
@@ -62,6 +70,12 @@ class PlayerStats {
     this.killStreak = 0,
     this.clan = '',
     this.partyId = 0,
+    this.flagId = 0,
+    this.skinId = 0,
+    this.clanLevel = 0,
+    this.playerPower1 = 0,
+    this.playerPower2 = 0,
+    this.playerPower3 = 0,
   });
 
   Map<String, dynamic> toMap() {
@@ -92,6 +106,12 @@ class PlayerStats {
       'kill_streak': killStreak,
       'clan': clan,
       'party_id': partyId,
+      'flag_id': flagId,
+      'skin_id': skinId,
+      'clan_level': clanLevel,
+      'player_power_1': playerPower1,
+      'player_power_2': playerPower2,
+      'player_power_3': playerPower3,
     };
   }
 
@@ -140,6 +160,12 @@ class PlayerStats {
       killStreak: map['kill_streak'] ?? 0,
       clan: map['clan'] ?? '',
       partyId: map['party_id'] ?? 0,
+      flagId: map['flag_id'] ?? 0,
+      skinId: map['skin_id'] ?? 0,
+      clanLevel: map['clan_level'] ?? 0,
+      playerPower1: map['player_power_1'] ?? 0,
+      playerPower2: map['player_power_2'] ?? 0,
+      playerPower3: map['player_power_3'] ?? 0,
       playerId: map['playerId'],
     );
   }
@@ -173,6 +199,12 @@ class PlayerStats {
     int? killStreak,
     String? clan,
     int? partyId,
+    int? flagId,
+    int? skinId,
+    int? clanLevel,
+    int? playerPower1,
+    int? playerPower2,
+    int? playerPower3,
   }) {
     return PlayerStats(
       id: id ?? this.id,
@@ -203,6 +235,12 @@ class PlayerStats {
       killStreak: killStreak ?? this.killStreak,
       clan: clan ?? this.clan,
       partyId: partyId ?? this.partyId,
+      flagId: flagId ?? this.flagId,
+      skinId: skinId ?? this.skinId,
+      clanLevel: clanLevel ?? this.clanLevel,
+      playerPower1: playerPower1 ?? this.playerPower1,
+      playerPower2: playerPower2 ?? this.playerPower2,
+      playerPower3: playerPower3 ?? this.playerPower3,
     );
   }
 }
