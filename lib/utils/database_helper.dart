@@ -28,7 +28,7 @@ class DatabaseHelper {
     String path = join(await getDatabasesPath(), 'game_stats.db');
     final db = await openDatabase(
       path,
-      version: 24,
+      version: 25,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
       onConfigure: (db) async => await db.execute('PRAGMA foreign_keys = ON'),
@@ -60,6 +60,14 @@ class DatabaseHelper {
       );
       await db.execute(
         'ALTER TABLE game_players ADD COLUMN player_power_3 INTEGER DEFAULT 0',
+      );
+    }
+    if (oldVersion < 25) {
+      await db.execute(
+        "ALTER TABLE game_players ADD COLUMN clan_name TEXT DEFAULT ''",
+      );
+      await db.execute(
+        "ALTER TABLE game_players ADD COLUMN clan_tag TEXT DEFAULT ''",
       );
     }
   }
@@ -114,6 +122,8 @@ class DatabaseHelper {
         player_power_1 INTEGER DEFAULT 0,
         player_power_2 INTEGER DEFAULT 0,
         player_power_3 INTEGER DEFAULT 0,
+        clan_name TEXT DEFAULT '',
+        clan_tag TEXT DEFAULT '',
         FOREIGN KEY(game_id) REFERENCES games(id) ON DELETE CASCADE
       )
     ''');

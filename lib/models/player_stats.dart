@@ -30,6 +30,8 @@ class PlayerStats {
   final int killStreak;
 
   final String clan;
+  final String clanName;
+  final String clanTag;
   final int partyId;
   final int flagId;
   final int skinId;
@@ -69,6 +71,8 @@ class PlayerStats {
     this.ccDuration = 0,
     this.killStreak = 0,
     this.clan = '',
+    this.clanName = '',
+    this.clanTag = '',
     this.partyId = 0,
     this.flagId = 0,
     this.skinId = 0,
@@ -105,6 +109,8 @@ class PlayerStats {
       'cc_duration': ccDuration,
       'kill_streak': killStreak,
       'clan': clan,
+      'clan_name': clanName,
+      'clan_tag': clanTag,
       'party_id': partyId,
       'flag_id': flagId,
       'skin_id': skinId,
@@ -159,6 +165,8 @@ class PlayerStats {
       ccDuration: map['cc_duration'] ?? 0,
       killStreak: map['kill_streak'] ?? 0,
       clan: map['clan'] ?? '',
+      clanName: map['clan_name'] ?? '',
+      clanTag: map['clan_tag'] ?? '',
       partyId: map['party_id'] ?? 0,
       flagId: map['flag_id'] ?? 0,
       skinId: map['skin_id'] ?? 0,
@@ -198,6 +206,8 @@ class PlayerStats {
     int? ccDuration,
     int? killStreak,
     String? clan,
+    String? clanName,
+    String? clanTag,
     int? partyId,
     int? flagId,
     int? skinId,
@@ -234,6 +244,8 @@ class PlayerStats {
       ccDuration: ccDuration ?? this.ccDuration,
       killStreak: killStreak ?? this.killStreak,
       clan: clan ?? this.clan,
+      clanName: clanName ?? this.clanName,
+      clanTag: clanTag ?? this.clanTag,
       partyId: partyId ?? this.partyId,
       flagId: flagId ?? this.flagId,
       skinId: skinId ?? this.skinId,

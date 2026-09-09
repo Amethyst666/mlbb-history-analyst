@@ -33,6 +33,10 @@ class _Marker {
   /// Opens a generic `(fieldId, varintValue)` pair — see [_Field].
   static const int field = 0x0f;
 
+  /// Opens a generic `(subId, length, utf8Bytes)` string field — same shape
+  /// as [nickname] but with an extra id byte, e.g. clan name/tag.
+  static const int namedString = 0x4f;
+
   /// Two-byte sequence that closes a per-player block.
   static const int blockEndA = 0x5f;
   static const int blockEndB = 0x58;
@@ -74,6 +78,10 @@ class _Field {
   static const int teamId = 22;
   static const int clanId = 30;
   static const int partyId = 34;
+
+  /// Sub-ids used with [_Marker.namedString] (`0x4f`), not [field]/`0x0f`.
+  static const int clanName = 31;
+  static const int clanTag = 32;
   static const int killStreak = 38;
   static const int roleSearch = 76; // role picked in matchmaking queue
   static const int roleGame = 77; // role actually played
@@ -226,6 +234,7 @@ class HistoryParser {
         String pId = "";
         int srv = 0;
         Map<int, int> f = {};
+        Map<int, String> strings = {};
         int fc = cursor;
         while (fc < cursor + 800 && fc < data.length - 1) {
           if (data[fc] == _Marker.playerId) {
@@ -243,6 +252,19 @@ class HistoryParser {
             if (fid == _Field.serverId) srv = r.$1;
             fc = r.$2;
             continue;
+          }
+          if (data[fc] == _Marker.namedString && fc + 2 < data.length) {
+            int subId = data[fc + 1];
+            int len = data[fc + 2];
+            if (fc + 3 + len <= data.length) {
+              try {
+                strings[subId] = utf8.decode(
+                  data.sublist(fc + 3, fc + 3 + len),
+                );
+                fc = fc + 3 + len;
+                continue;
+              } catch (_) {}
+            }
           }
           if (data[fc] == _Marker.blockEndA &&
               data[fc + 1] == _Marker.blockEndB) {
@@ -276,6 +298,8 @@ class HistoryParser {
           role = 'gold';
 
         int clanId = f[_Field.clanId] ?? 0;
+        String clanName = strings[_Field.clanName] ?? '';
+        String clanTag = strings[_Field.clanTag] ?? '';
 
         tempPlayers.add({
           'stats': PlayerStats(
@@ -303,6 +327,8 @@ class HistoryParser {
             ccDuration: f[_Field.ccDuration] ?? 0,
             killStreak: f[_Field.killStreak] ?? 0,
             clan: clanId > 0 ? clanId.toString() : "",
+            clanName: clanName,
+            clanTag: clanTag,
             partyId: f[_Field.partyId] ?? 0,
             flagId: f[_Field.flagId] ?? 0,
             skinId: f[_Field.skinId] ?? 0,

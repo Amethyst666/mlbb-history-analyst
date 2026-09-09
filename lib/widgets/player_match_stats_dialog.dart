@@ -82,6 +82,16 @@ class PlayerMatchStatsDialog extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if (player.clanName.isNotEmpty)
+                          Text(
+                            player.clanName,
+                            style: const TextStyle(
+                              color: Color(0xFFFFD700),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         Text(
                           isDeveloperMode
                               ? "$heroName (${player.heroId})"

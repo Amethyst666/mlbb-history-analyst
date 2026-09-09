@@ -378,24 +378,26 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                         ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
-                                      Text(
-                                        player.nickname,
+                                      Text.rich(
+                                        TextSpan(
+                                          children: [
+                                            if (player.clanTag.isNotEmpty)
+                                              TextSpan(
+                                                text: '[${player.clanTag}] ',
+                                                style: const TextStyle(
+                                                  color: Color(0xFFFFD700),
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            TextSpan(text: player.nickname),
+                                          ],
+                                        ),
                                         style: const TextStyle(
                                           color: Colors.grey,
                                           fontSize: 10,
                                         ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
-                                      if (player.clan.isNotEmpty)
-                                        Text(
-                                          _isDeveloperMode
-                                              ? player.clan
-                                              : player.clan.split(' [').first,
-                                          style: const TextStyle(
-                                            color: Colors.white54,
-                                            fontSize: 9,
-                                          ),
-                                        ),
                                     ],
                                   ),
                                 ),
