@@ -94,6 +94,11 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
     final myTeamTotals = _getTeamTotals(false);
     final enemyTeamTotals = _getTeamTotals(true);
 
+    final maxPower = _players.fold<int>(
+      0,
+      (max, p) => p.playerPower1 > max ? p.playerPower1 : max,
+    );
+
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
@@ -183,7 +188,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                           Colors.blueAccent,
                         ),
                         ...myTeam
-                            .map((p) => _buildPlayerRow(p, myTeamTotals))
+                            .map((p) => _buildPlayerRow(p, myTeamTotals, maxPower))
                             .toList(),
 
                         const SizedBox(height: 25),
@@ -194,7 +199,7 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                             Colors.redAccent,
                           ),
                           ...enemyTeam
-                              .map((p) => _buildPlayerRow(p, enemyTeamTotals))
+                              .map((p) => _buildPlayerRow(p, enemyTeamTotals, maxPower))
                               .toList(),
                         ],
                       ],
@@ -238,7 +243,19 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
     return colors[partyId % colors.length];
   }
 
-  Widget _buildPlayerRow(PlayerStats player, Map<String, int> teamTotals) {
+  /// Red (0) -> green (highest value seen in this match) for the
+  /// unofficial "hidden power" stat -- see StatisticsScreen's "Сила" tab.
+  Color _getPowerColor(int power, int maxPower) {
+    if (maxPower <= 0) return Colors.grey;
+    final t = (power / maxPower).clamp(0.0, 1.0);
+    return Color.lerp(Colors.redAccent, Colors.greenAccent, t)!;
+  }
+
+  Widget _buildPlayerRow(
+    PlayerStats player,
+    Map<String, int> teamTotals,
+    int maxPower,
+  ) {
     final heroName = DataUtils.getLocalizedHeroName(player.heroId, context);
     final partyColor = _getPartyColor(player.partyId);
 
@@ -424,6 +441,38 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
                                     ),
                                   ],
                                 ),
+                                if (player.playerPower1 > 0) ...[
+                                  const SizedBox(height: 2),
+                                  Tooltip(
+                                    message:
+                                        'Скрытая сила (неофициально) — см. вкладку "Сила" в статистике',
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.bolt,
+                                          color: _getPowerColor(
+                                            player.playerPower1,
+                                            maxPower,
+                                          ),
+                                          size: 10,
+                                        ),
+                                        const SizedBox(width: 1),
+                                        Text(
+                                          '${player.playerPower1}',
+                                          style: TextStyle(
+                                            color: _getPowerColor(
+                                              player.playerPower1,
+                                              maxPower,
+                                            ),
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),

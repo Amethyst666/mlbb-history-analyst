@@ -928,6 +928,20 @@ class DatabaseHelper {
     ''');
   }
 
+  /// History of the (unofficial, reverse-engineered) hidden power value for
+  /// the user's own games, oldest first. See history_parser.dart's
+  /// `_Field.playerPower1` for what's known about this stat.
+  Future<List<Map<String, dynamic>>> getPlayerPowerHistory() async {
+    Database db = await database;
+    return await db.rawQuery('''
+      SELECT g.date as date, gp.player_power_1 as power, g.result as result
+      FROM game_players gp
+      JOIN games g ON gp.game_id = g.id
+      WHERE gp.is_user = 1 AND gp.player_power_1 > 0
+      ORDER BY g.date ASC
+    ''');
+  }
+
   Future<List<Map<String, dynamic>>> getTeammatesStats() async {
     Database db = await database;
     final soloClause = await _getSoloConditionClause();

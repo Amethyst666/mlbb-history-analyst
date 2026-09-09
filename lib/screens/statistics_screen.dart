@@ -4,6 +4,7 @@ import '../utils/database_helper.dart';
 import '../utils/data_utils.dart';
 import '../utils/game_data.dart';
 import 'hero_stats_details_screen.dart';
+import 'power_statistics_tab.dart';
 import 'roles_statistics_tab.dart';
 import 'teammates_statistics_tab.dart';
 
@@ -181,7 +182,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(AppStrings.get(context, 'stats')),
@@ -202,6 +203,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               Tab(text: 'Герои'),
               Tab(text: 'Линии'),
               Tab(text: 'Союзники'),
+              Tab(text: 'Сила'),
             ],
           ),
         ),
@@ -210,6 +212,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             _buildFavoriteHeroesTab(),
             const RolesStatisticsTab(),
             const TeammatesStatisticsTab(),
+            const PowerStatisticsTab(),
           ],
         ),
       ),
