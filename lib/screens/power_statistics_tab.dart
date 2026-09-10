@@ -37,6 +37,26 @@ class _PowerStatisticsTabState extends State<PowerStatisticsTab> {
     }
   }
 
+  /// One point per calendar day (the last recorded value that day), for
+  /// days within the last [_windowDays] days that actually have data.
+  static const int _windowDays = 30;
+
+  List<Map<String, dynamic>> _dailySeries() {
+    final cutoff = DateTime.now().subtract(const Duration(days: _windowDays));
+    final byDay = <DateTime, Map<String, dynamic>>{};
+    for (final row in _history) {
+      final date = DateTime.tryParse(row['date'] as String? ?? '');
+      if (date == null || date.isBefore(cutoff)) continue;
+      final day = DateTime(date.year, date.month, date.day);
+      byDay[day] = row; // _history is date-ascending, so this keeps the last
+    }
+    final days = byDay.keys.toList()..sort();
+    return [
+      for (final day in days)
+        {'day': day, 'power': byDay[day]!['power'], 'result': byDay[day]!['result']},
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -55,7 +75,21 @@ class _PowerStatisticsTabState extends State<PowerStatisticsTab> {
       );
     }
 
-    final values = _history
+    final daily = _dailySeries();
+    if (daily.length < 2) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'За последний месяц недостаточно дней с данными для графика.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.grey),
+          ),
+        ),
+      );
+    }
+
+    final values = daily
         .map((r) => (r['power'] as int).toDouble())
         .toList(growable: false);
     final minY = values.reduce((a, b) => a < b ? a : b);
@@ -63,6 +97,11 @@ class _PowerStatisticsTabState extends State<PowerStatisticsTab> {
     final current = values.last;
     final delta = current - values.first;
     final pad = (maxY - minY) * 0.1 + 1;
+    final firstDay = daily.first['day'] as DateTime;
+    final spanDays = (DateTime.now().difference(firstDay).inDays + 1).clamp(
+      1,
+      _windowDays,
+    );
 
     final spots = <FlSpot>[
       for (int i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i]),
@@ -75,14 +114,15 @@ class _PowerStatisticsTabState extends State<PowerStatisticsTab> {
           'Скрытая сила',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(24, 6, 24, 14),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
           child: Text(
             'Неофициальное значение из бинарного файла истории игры — точный смысл '
             'не подтверждён разработчиками MLBB. Растёт или падает после каждого '
-            'матча в зависимости от медали за игру.',
+            'матча в зависимости от медали за игру. По дням за последние '
+            '$spanDays ${_daysWord(spanDays)}.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 11, color: Colors.grey),
+            style: const TextStyle(fontSize: 11, color: Colors.grey),
           ),
         ),
         Row(
@@ -139,13 +179,10 @@ class _PowerStatisticsTabState extends State<PowerStatisticsTab> {
                   touchTooltipData: LineTouchTooltipData(
                     getTooltipItems: (touchedSpots) => touchedSpots.map((s) {
                       final idx = s.x.toInt();
-                      final date = DateTime.tryParse(
-                        _history[idx]['date'] as String? ?? '',
-                      );
-                      final result = _history[idx]['result'] as String?;
-                      final dateStr = date != null
-                          ? '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}'
-                          : '';
+                      final day = daily[idx]['day'] as DateTime;
+                      final result = daily[idx]['result'] as String?;
+                      final dateStr =
+                          '${day.day.toString().padLeft(2, '0')}.${day.month.toString().padLeft(2, '0')}.${day.year}';
                       final resultStr = result == 'VICTORY'
                           ? 'победа'
                           : result == 'DEFEAT'
@@ -181,6 +218,21 @@ class _PowerStatisticsTabState extends State<PowerStatisticsTab> {
         ),
       ],
     );
+  }
+
+  String _daysWord(int n) {
+    final mod100 = n % 100;
+    if (mod100 >= 11 && mod100 <= 14) return 'дней';
+    switch (n % 10) {
+      case 1:
+        return 'день';
+      case 2:
+      case 3:
+      case 4:
+        return 'дня';
+      default:
+        return 'дней';
+    }
   }
 
   Widget _statTile(String label, String value, Color color) {

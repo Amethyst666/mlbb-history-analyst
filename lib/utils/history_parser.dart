@@ -52,9 +52,14 @@ class _KdaTag {
   static const int deaths = 0x04;
   static const int assists = 0x05;
   static const int level = 0x06;
-  // 0x07 observed but unidentified.
+  /// Always present; almost always exactly `totalGold - 200` -- likely
+  /// gold earned before the fixed starting bonus. Kept unused as a display
+  /// value since [totalGold] already covers it.
+  static const int unknown7 = 0x07;
   static const int totalGold = 0x08;
-  // 0x09 observed but unidentified.
+  /// Always present, only ever 1 or 2, perfectly split ~50/50 across
+  /// players and uncorrelated with team or gender -- meaning unconfirmed.
+  static const int unknown9 = 0x09;
   static const int minTag = 0x02;
   static const int maxTag = 0x09;
 }
@@ -112,6 +117,35 @@ class _Field {
   static const int playerPower1 = 41;
   static const int playerPower2 = 42;
   static const int playerPower3 = 45;
+
+  // Reasonably confirmed.
+  static const int listOrder = 24; // position in the 10-player roster, 1-5
+  static const int gender = 35; // 0=unset, 1=male, 2=female
+
+  // Fully unidentified, kept in case a pattern emerges later.
+  static const int unknownField23 = 23;
+  static const int unknownField26 = 26;
+  static const int unknownField29 = 29;
+  static const int unknownField37 = 37;
+  static const int unknownField43 = 43;
+  static const int unknownField46 = 46;
+  static const int unknownField66 = 66;
+  static const int unknownField68 = 68;
+  static const int unknownField72 = 72;
+  static const int unknownField73 = 73; // observed constant 103
+  static const int unknownField78 = 78;
+  static const int unknownField79 = 79;
+  static const int unknownField80 = 80;
+  static const int unknownField81 = 81;
+
+  /// Sub-id used with [_Marker.namedString] for the player's relative
+  /// avatar path (e.g. `dist/face/{server_id}/.../{uuid}.jpg`). No
+  /// confirmed CDN host to resolve it against, so kept unused for now.
+  static const int facePath = 27;
+
+  /// Sub-id used with [_Marker.namedString]; always empty in every sample
+  /// seen so far.
+  static const int unknownString71 = 71;
 }
 
 class HistoryParser {
@@ -185,6 +219,7 @@ class HistoryParser {
 
         // 2. KDA Block (01 -> Length -> Tags 02-08)
         int heroId = 0, k = 0, d = 0, a = 0, level = 0, totalGold = 0;
+        int kdaTag7 = 0, kdaTag9 = 0;
         if (cursor < data.length && data[cursor] == _Marker.kdaBlock) {
           cursor++;
           var resLen = _rv(data, cursor); // Read and skip the block length
@@ -206,6 +241,10 @@ class HistoryParser {
                 level = r.$1;
               else if (tag == _KdaTag.totalGold)
                 totalGold = r.$1;
+              else if (tag == _KdaTag.unknown7)
+                kdaTag7 = r.$1;
+              else if (tag == _KdaTag.unknown9)
+                kdaTag9 = r.$1;
               cursor = r.$2;
             } else
               break;
@@ -300,6 +339,8 @@ class HistoryParser {
         int clanId = f[_Field.clanId] ?? 0;
         String clanName = strings[_Field.clanName] ?? '';
         String clanTag = strings[_Field.clanTag] ?? '';
+        String facePath = strings[_Field.facePath] ?? '';
+        String unknownString71 = strings[_Field.unknownString71] ?? '';
 
         tempPlayers.add({
           'stats': PlayerStats(
@@ -336,6 +377,26 @@ class HistoryParser {
             playerPower1: f[_Field.playerPower1] ?? 0,
             playerPower2: f[_Field.playerPower2] ?? 0,
             playerPower3: f[_Field.playerPower3] ?? 0,
+            listOrder: f[_Field.listOrder] ?? 0,
+            gender: f[_Field.gender] ?? 0,
+            facePath: facePath,
+            kdaTag7: kdaTag7,
+            kdaTag9: kdaTag9,
+            unknownField23: f[_Field.unknownField23] ?? 0,
+            unknownField26: f[_Field.unknownField26] ?? 0,
+            unknownField29: f[_Field.unknownField29] ?? 0,
+            unknownField37: f[_Field.unknownField37] ?? 0,
+            unknownField43: f[_Field.unknownField43] ?? 0,
+            unknownField46: f[_Field.unknownField46] ?? 0,
+            unknownField66: f[_Field.unknownField66] ?? 0,
+            unknownField68: f[_Field.unknownField68] ?? 0,
+            unknownField72: f[_Field.unknownField72] ?? 0,
+            unknownField73: f[_Field.unknownField73] ?? 0,
+            unknownField78: f[_Field.unknownField78] ?? 0,
+            unknownField79: f[_Field.unknownField79] ?? 0,
+            unknownField80: f[_Field.unknownField80] ?? 0,
+            unknownField81: f[_Field.unknownField81] ?? 0,
+            unknownString71: unknownString71,
           ),
         });
         cursor = fc;

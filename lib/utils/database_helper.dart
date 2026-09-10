@@ -28,7 +28,7 @@ class DatabaseHelper {
     String path = join(await getDatabasesPath(), 'game_stats.db');
     final db = await openDatabase(
       path,
-      version: 25,
+      version: 26,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
       onConfigure: (db) async => await db.execute('PRAGMA foreign_keys = ON'),
@@ -69,6 +69,32 @@ class DatabaseHelper {
       await db.execute(
         "ALTER TABLE game_players ADD COLUMN clan_tag TEXT DEFAULT ''",
       );
+    }
+    if (oldVersion < 26) {
+      for (final col in [
+        'list_order INTEGER DEFAULT 0',
+        'gender INTEGER DEFAULT 0',
+        "face_path TEXT DEFAULT ''",
+        'kda_tag_7 INTEGER DEFAULT 0',
+        'kda_tag_9 INTEGER DEFAULT 0',
+        'unknown_field_23 INTEGER DEFAULT 0',
+        'unknown_field_26 INTEGER DEFAULT 0',
+        'unknown_field_29 INTEGER DEFAULT 0',
+        'unknown_field_37 INTEGER DEFAULT 0',
+        'unknown_field_43 INTEGER DEFAULT 0',
+        'unknown_field_46 INTEGER DEFAULT 0',
+        'unknown_field_66 INTEGER DEFAULT 0',
+        'unknown_field_68 INTEGER DEFAULT 0',
+        'unknown_field_72 INTEGER DEFAULT 0',
+        'unknown_field_73 INTEGER DEFAULT 0',
+        'unknown_field_78 INTEGER DEFAULT 0',
+        'unknown_field_79 INTEGER DEFAULT 0',
+        'unknown_field_80 INTEGER DEFAULT 0',
+        'unknown_field_81 INTEGER DEFAULT 0',
+        "unknown_string_71 TEXT DEFAULT ''",
+      ]) {
+        await db.execute('ALTER TABLE game_players ADD COLUMN $col');
+      }
     }
   }
 
@@ -124,6 +150,26 @@ class DatabaseHelper {
         player_power_3 INTEGER DEFAULT 0,
         clan_name TEXT DEFAULT '',
         clan_tag TEXT DEFAULT '',
+        list_order INTEGER DEFAULT 0,
+        gender INTEGER DEFAULT 0,
+        face_path TEXT DEFAULT '',
+        kda_tag_7 INTEGER DEFAULT 0,
+        kda_tag_9 INTEGER DEFAULT 0,
+        unknown_field_23 INTEGER DEFAULT 0,
+        unknown_field_26 INTEGER DEFAULT 0,
+        unknown_field_29 INTEGER DEFAULT 0,
+        unknown_field_37 INTEGER DEFAULT 0,
+        unknown_field_43 INTEGER DEFAULT 0,
+        unknown_field_46 INTEGER DEFAULT 0,
+        unknown_field_66 INTEGER DEFAULT 0,
+        unknown_field_68 INTEGER DEFAULT 0,
+        unknown_field_72 INTEGER DEFAULT 0,
+        unknown_field_73 INTEGER DEFAULT 0,
+        unknown_field_78 INTEGER DEFAULT 0,
+        unknown_field_79 INTEGER DEFAULT 0,
+        unknown_field_80 INTEGER DEFAULT 0,
+        unknown_field_81 INTEGER DEFAULT 0,
+        unknown_string_71 TEXT DEFAULT '',
         FOREIGN KEY(game_id) REFERENCES games(id) ON DELETE CASCADE
       )
     ''');

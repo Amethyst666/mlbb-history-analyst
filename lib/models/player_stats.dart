@@ -42,6 +42,32 @@ class PlayerStats {
   final int playerPower2;
   final int playerPower3;
 
+  // Reasonably confirmed but not surfaced in the UI yet.
+  final int listOrder; // position in the 10-player roster, 1-5
+  final int gender; // 0=unset, 1=male, 2=female
+  final String facePath; // relative avatar path, e.g. "dist/face/<server>/..."
+
+  // Read from the compact KDA block (tags 0x07/0x09); meaning unconfirmed.
+  final int kdaTag7;
+  final int kdaTag9;
+
+  // Fully unidentified 0x0f fields, kept in case a pattern emerges later.
+  final int unknownField23;
+  final int unknownField26;
+  final int unknownField29;
+  final int unknownField37;
+  final int unknownField43;
+  final int unknownField46;
+  final int unknownField66;
+  final int unknownField68;
+  final int unknownField72;
+  final int unknownField73;
+  final int unknownField78;
+  final int unknownField79;
+  final int unknownField80;
+  final int unknownField81;
+  final String unknownString71; // 0x4f sub-id 71, always empty so far
+
   PlayerStats({
     this.id,
     required this.nickname,
@@ -80,6 +106,26 @@ class PlayerStats {
     this.playerPower1 = 0,
     this.playerPower2 = 0,
     this.playerPower3 = 0,
+    this.listOrder = 0,
+    this.gender = 0,
+    this.facePath = '',
+    this.kdaTag7 = 0,
+    this.kdaTag9 = 0,
+    this.unknownField23 = 0,
+    this.unknownField26 = 0,
+    this.unknownField29 = 0,
+    this.unknownField37 = 0,
+    this.unknownField43 = 0,
+    this.unknownField46 = 0,
+    this.unknownField66 = 0,
+    this.unknownField68 = 0,
+    this.unknownField72 = 0,
+    this.unknownField73 = 0,
+    this.unknownField78 = 0,
+    this.unknownField79 = 0,
+    this.unknownField80 = 0,
+    this.unknownField81 = 0,
+    this.unknownString71 = '',
   });
 
   Map<String, dynamic> toMap() {
@@ -118,6 +164,26 @@ class PlayerStats {
       'player_power_1': playerPower1,
       'player_power_2': playerPower2,
       'player_power_3': playerPower3,
+      'list_order': listOrder,
+      'gender': gender,
+      'face_path': facePath,
+      'kda_tag_7': kdaTag7,
+      'kda_tag_9': kdaTag9,
+      'unknown_field_23': unknownField23,
+      'unknown_field_26': unknownField26,
+      'unknown_field_29': unknownField29,
+      'unknown_field_37': unknownField37,
+      'unknown_field_43': unknownField43,
+      'unknown_field_46': unknownField46,
+      'unknown_field_66': unknownField66,
+      'unknown_field_68': unknownField68,
+      'unknown_field_72': unknownField72,
+      'unknown_field_73': unknownField73,
+      'unknown_field_78': unknownField78,
+      'unknown_field_79': unknownField79,
+      'unknown_field_80': unknownField80,
+      'unknown_field_81': unknownField81,
+      'unknown_string_71': unknownString71,
     };
   }
 
@@ -174,6 +240,26 @@ class PlayerStats {
       playerPower1: map['player_power_1'] ?? 0,
       playerPower2: map['player_power_2'] ?? 0,
       playerPower3: map['player_power_3'] ?? 0,
+      listOrder: map['list_order'] ?? 0,
+      gender: map['gender'] ?? 0,
+      facePath: map['face_path'] ?? '',
+      kdaTag7: map['kda_tag_7'] ?? 0,
+      kdaTag9: map['kda_tag_9'] ?? 0,
+      unknownField23: map['unknown_field_23'] ?? 0,
+      unknownField26: map['unknown_field_26'] ?? 0,
+      unknownField29: map['unknown_field_29'] ?? 0,
+      unknownField37: map['unknown_field_37'] ?? 0,
+      unknownField43: map['unknown_field_43'] ?? 0,
+      unknownField46: map['unknown_field_46'] ?? 0,
+      unknownField66: map['unknown_field_66'] ?? 0,
+      unknownField68: map['unknown_field_68'] ?? 0,
+      unknownField72: map['unknown_field_72'] ?? 0,
+      unknownField73: map['unknown_field_73'] ?? 0,
+      unknownField78: map['unknown_field_78'] ?? 0,
+      unknownField79: map['unknown_field_79'] ?? 0,
+      unknownField80: map['unknown_field_80'] ?? 0,
+      unknownField81: map['unknown_field_81'] ?? 0,
+      unknownString71: map['unknown_string_71'] ?? '',
       playerId: map['playerId'],
     );
   }
@@ -215,6 +301,26 @@ class PlayerStats {
     int? playerPower1,
     int? playerPower2,
     int? playerPower3,
+    int? listOrder,
+    int? gender,
+    String? facePath,
+    int? kdaTag7,
+    int? kdaTag9,
+    int? unknownField23,
+    int? unknownField26,
+    int? unknownField29,
+    int? unknownField37,
+    int? unknownField43,
+    int? unknownField46,
+    int? unknownField66,
+    int? unknownField68,
+    int? unknownField72,
+    int? unknownField73,
+    int? unknownField78,
+    int? unknownField79,
+    int? unknownField80,
+    int? unknownField81,
+    String? unknownString71,
   }) {
     return PlayerStats(
       id: id ?? this.id,
@@ -253,6 +359,26 @@ class PlayerStats {
       playerPower1: playerPower1 ?? this.playerPower1,
       playerPower2: playerPower2 ?? this.playerPower2,
       playerPower3: playerPower3 ?? this.playerPower3,
+      listOrder: listOrder ?? this.listOrder,
+      gender: gender ?? this.gender,
+      facePath: facePath ?? this.facePath,
+      kdaTag7: kdaTag7 ?? this.kdaTag7,
+      kdaTag9: kdaTag9 ?? this.kdaTag9,
+      unknownField23: unknownField23 ?? this.unknownField23,
+      unknownField26: unknownField26 ?? this.unknownField26,
+      unknownField29: unknownField29 ?? this.unknownField29,
+      unknownField37: unknownField37 ?? this.unknownField37,
+      unknownField43: unknownField43 ?? this.unknownField43,
+      unknownField46: unknownField46 ?? this.unknownField46,
+      unknownField66: unknownField66 ?? this.unknownField66,
+      unknownField68: unknownField68 ?? this.unknownField68,
+      unknownField72: unknownField72 ?? this.unknownField72,
+      unknownField73: unknownField73 ?? this.unknownField73,
+      unknownField78: unknownField78 ?? this.unknownField78,
+      unknownField79: unknownField79 ?? this.unknownField79,
+      unknownField80: unknownField80 ?? this.unknownField80,
+      unknownField81: unknownField81 ?? this.unknownField81,
+      unknownString71: unknownString71 ?? this.unknownString71,
     );
   }
 }
